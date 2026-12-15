@@ -18,6 +18,7 @@ EN50160_HARMONIC_LIMITS: dict[int, float | None] = {
     **{order: None for order in range(26, 41)},
 }
 EN50160_HARMONIC_LIMIT_SOURCE = "EN 50160; voltage characteristics table"
+EN50160_VOLTAGE_TOLERANCE = (-0.10, 0.10)
 
 
 def _fraction_within(values: np.ndarray, low: float, high: float) -> float:
@@ -74,7 +75,11 @@ def check_en50160(
     indicative = "; ".join(dict.fromkeys(notes))
 
     urms = intervals["urms"].to_numpy(dtype=float)
-    fraction_10 = _fraction_within(urms, nominal * 0.90, nominal * 1.10)
+    fraction_10 = _fraction_within(
+        urms,
+        nominal * (1 + EN50160_VOLTAGE_TOLERANCE[0]),
+        nominal * (1 + EN50160_VOLTAGE_TOLERANCE[1]),
+    )
     fraction_all = _fraction_within(urms, nominal * 0.85, nominal * 1.10)
     checks = [
         Check(

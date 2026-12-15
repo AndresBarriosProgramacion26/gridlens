@@ -14,6 +14,7 @@ from .generator import apply_event, sine_wave
 from .loaders import load
 from .reports import write_report
 from .standards import check_en50160, check_ieee519_voltage
+from .standards.en50160 import EN50160_VOLTAGE_TOLERANCE
 
 
 class _Parser(argparse.ArgumentParser):
@@ -126,6 +127,12 @@ def _analyze(args: argparse.Namespace) -> int:
                 wave=wave,
                 events=events,
                 intervals=intervals,
+                nominal_voltage=args.nominal,
+                voltage_tolerance=(
+                    EN50160_VOLTAGE_TOLERANCE
+                    if args.standard == "en50160"
+                    else None
+                ),
             )
         if args.json:
             Path(args.json).write_text(

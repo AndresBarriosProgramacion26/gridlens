@@ -4,7 +4,7 @@ from collections.abc import Callable
 from typing import Any
 
 from .base import Check, ComplianceResult
-from .en50160 import check_en50160
+from .en50160 import EN50160_VOLTAGE_TOLERANCE, check_en50160
 from .ieee519 import check_ieee519_voltage
 
 
@@ -23,6 +23,7 @@ def get_standard(name: str) -> Callable[..., Any]:
 
 
 __all__ = [
+    "EN50160_VOLTAGE_TOLERANCE",
     "Check",
     "ComplianceResult",
     "check_en50160",

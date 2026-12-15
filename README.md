@@ -59,6 +59,9 @@ gridlens analyze capture.csv --standard en50160 --nominal 230 --freq 50
 gridlens analyze capture.csv --standard ieee519 --bus-kv 11 --report report.html
 ```
 
+The HTML RMS chart scales the EN 50160 +/-10% reference band to `--nominal`.
+IEEE 519 reports distortion limits and therefore do not show an RMS voltage band.
+
 ## Standards supported
 
 | Standard | Status |

@@ -3,9 +3,10 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 .ruff_cache/
-examples/output/
+examples/
 /examples/demo.csv
 /examples/report.html
 build/
 dist/
 PACKAGE_GUIDE.md
+gridlens-output/

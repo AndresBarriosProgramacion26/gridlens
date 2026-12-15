@@ -37,6 +37,33 @@ def test_html_report_with_intervals(tmp_path):
     assert "FAIL" in html
 
 
+def test_rms_chart_limits_follow_nominal_voltage(monkeypatch):
+    result = ComplianceResult("Test", [], {})
+    intervals = pd.DataFrame({"start": [0.0], "urms": [120.0]})
+    captured_limits = []
+
+    def capture_figure(figure):
+        axis = figure.axes[0]
+        if axis.patches:
+            patch = axis.patches[0]
+            captured_limits.append(
+                (patch.get_y(), round(patch.get_y() + patch.get_height(), 8))
+            )
+        html_report.plt.close(figure)
+        return ""
+
+    monkeypatch.setattr(html_report, "_figure_png", capture_figure)
+
+    default_html = build_report(result, intervals=intervals)
+    custom_html = build_report(
+        result, intervals=intervals, nominal_voltage=120.0
+    )
+
+    assert '<img alt="RMS trend"' in default_html
+    assert '<img alt="RMS trend"' in custom_html
+    assert captured_limits == [(207.0, 253.0), (108.0, 132.0)]
+
+
 def test_waveform_figure_zooms_into_first_0_2_seconds(monkeypatch):
     t = np.arange(600_000) / 10_000
     wave = Waveform(t=t, voltage=np.sin(2 * np.pi * 50 * t))

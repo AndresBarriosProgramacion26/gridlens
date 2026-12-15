@@ -47,10 +47,17 @@ def _wave_figure(wave: Waveform) -> str:
     return _figure_png(figure)
 
 
-def _rms_figure(intervals: pd.DataFrame) -> str:
+def _rms_figure(
+    intervals: pd.DataFrame,
+    nominal_voltage: float = 230.0,
+    voltage_tolerance: tuple[float, float] | None = (-0.10, 0.10),
+) -> str:
     figure, axis = plt.subplots(figsize=(8, 3))
     axis.plot(intervals["start"], intervals["urms"], marker=".", linewidth=1)
-    axis.axhspan(207, 253, color="green", alpha=0.15)
+    if voltage_tolerance is not None:
+        lower = nominal_voltage * (1 + voltage_tolerance[0])
+        upper = nominal_voltage * (1 + voltage_tolerance[1])
+        axis.axhspan(lower, upper, color="green", alpha=0.15)
     axis.set_xlabel("Time (s)")
     axis.set_ylabel("RMS voltage (V)")
     axis.grid(True, alpha=0.3)
@@ -76,6 +83,8 @@ def build_report(
     events: list | None = None,
     intervals: pd.DataFrame | None = None,
     title: str = "GridLens power quality report",
+    nominal_voltage: float = 230.0,
+    voltage_tolerance: tuple[float, float] | None = (-0.10, 0.10),
 ) -> str:
     """Build a self-contained HTML report."""
     safe_title = escape(title)
@@ -107,7 +116,12 @@ def build_report(
         figures.append(("Voltage waveform", _wave_figure(wave)))
     if intervals is not None:
         if {"start", "urms"} <= set(intervals.columns):
-            figures.append(("RMS trend", _rms_figure(intervals)))
+            figures.append(
+                (
+                    "RMS trend",
+                    _rms_figure(intervals, nominal_voltage, voltage_tolerance),
+                )
+            )
         figures.append(("Harmonics", _harmonic_figure(intervals)))
     figure_html = "".join(
         f'<section><h2>{escape(label)}</h2><img alt="{escape(label)}" '
