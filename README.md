@@ -44,6 +44,22 @@ print(f"Voltage THD:  {thd(v, fs=10_000):.2%}")
 print(f"Power factor: {power_factor(v, i):.3f}")
 ```
 
+For three-phase voltage unbalance, use line-to-line RMS magnitudes for
+NEMA or fundamental phasors in ABC order for the voltage unbalance factor
+(VUF). Both functions return ratios. Only the phasor calculation accounts
+for phase angles.
+
+```python
+from cmath import rect
+from math import tau
+from gridlens.metrics import voltage_unbalance_nema, voltage_unbalance_vuf
+
+print(f"{voltage_unbalance_nema(460, 470, 450):.2%}")  # 2.17%
+b = rect(230, -tau / 3)
+c = rect(230, tau / 3)
+print(f"{voltage_unbalance_vuf(230, b, c):.2%}")  # 0.00%
+```
+
 Load your own data:
 
 ```python
